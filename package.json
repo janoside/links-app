@@ -18,15 +18,14 @@
 		"express-session": "^1.17.3",
 		"http-errors": "^2.0.0",
 		"luxon": "^3.1.0",
-		"marked": "^12.0.0",
+		"marked": "^18.4.5",
 		"memorystore": "^1.6.7",
 		"morgan": "^1.10.0",
 		"pug": "^3.0.2",
-		"sharp": "^0.33.2",
-		"simple-git": "^3.7.1"
+		"sharp": "^0.35.6",
+		"simple-git": "^4.3.0"
 	},
 	"devDependencies": {
-		"npm-run-all": "^4.1.5",
 		"sass": "^1.51.0"
 	},
 	"scripts": {
@@ -38,10 +37,10 @@
 		"integrity": "node ./bin/frontend-resource-integrity.js",
 		"css-light-debug": "sass --style expanded --source-map scss ./public/scss/light.scss ./public/style/light.css",
 		"css-dark-debug": "sass --style expanded --source-map scss ./public/scss/dark.scss ./public/style/dark.css",
-		"css-debug": "npm-run-all css-light-debug css-dark-debug",
+		"css-debug": "npm run css-light-debug && npm run css-dark-debug",
 		"css-light": "sass --style compressed --precision 6 ./public/scss/light.scss ./public/style/light.css",
 		"css-dark": "sass --style compressed --precision 6 ./public/scss/dark.scss ./public/style/dark.css",
-		"css": "npm-run-all css-light css-dark integrity",
+		"css": "npm run css-light && npm run css-dark && npm run integrity",
 		"test-s3": "node ./bin/test-s3.js",
 		"test-encryptor": "node ./bin/test-encryptor.js"
 	},

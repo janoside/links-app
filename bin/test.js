@@ -18,7 +18,7 @@ const s3Utils = appUtils.s3Utils;
 
 		console.log(`imgFull: ${utils.descBuffer(imgBuffer)}`);
 
-		let buffer0 = await sharp(imgBuffer, {failOnError:false}).resize({width: 600, fit: "inside"}).png().toBuffer();
+		let buffer0 = await sharp(imgBuffer, {failOn:"none"}).resize({width: 600, fit: "inside"}).png().toBuffer();
 		console.log(`img0: ${utils.descBuffer(buffer0)}`);
 
 		//await s3Bucket.put(ciphertext0, `img/${savedLinkId}/w${appConfig.images.widths[0]}`);
