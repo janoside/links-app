@@ -30,6 +30,31 @@ No external framework is required.
   - Integration-style route tests via direct Express router invocation (no network sockets)
 - `test/core-app-flows.test.js`
   - Core application flow tests using fake DB/S3/encryptor dependencies
+- `test/app-http.integration.test.js`
+  - HTTP-level tests against the real Express app (`app.js`): pages, login, the `/account` and `/admin` guards, notes, image and file uploads
+
+## HTTP-level tests
+
+`test/helpers/app-harness.js` serves the real `app.js` on a local port so tests can make actual HTTP requests through the whole middleware stack.
+
+```js
+const { startTestApp } = require("./helpers/app-harness.js");
+
+const testApp = await startTestApp({ users: [{ username: "alice", password: "alice-pw", roles: [] }] });
+const client = testApp.createClient();   // one browser session with its own cookies
+
+await client.request("POST", "/login", { form: { username: "alice", password: "alice-pw" } });
+const response = await client.request("GET", "/account");   // { status, location, contentType, text }
+
+await testApp.close();
+```
+
+- **Never `require` the root `app.js` in a test directly.** Loading it runs `git clean -f` through simple-git. The harness replaces simple-git with a stub first, which is the only reason it is safe.
+- Require the harness before anything that loads `app/config.js`. It pins the environment settings the tests rely on (a local `.env` cannot override them).
+- The database and S3 bucket are in-memory fakes: inspect `testApp.db.collections.users`, `testApp.db.collections.items`, `testApp.db.writes` and `testApp.s3Bucket.objects` in assertions.
+- The fake database only understands plain equality queries. Routes that depend on MongoDB operators or `ObjectId` conversion need a better fake or a different kind of test.
+- Redirects are not followed, so assert on `response.status` and `response.location`.
+- Files in `test/helpers/` do not end in `.test.js`, so the runner does not treat them as tests.
 
 ## How to add a new test
 
