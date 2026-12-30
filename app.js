@@ -16,8 +16,7 @@ marked.use({
 	headerIds: false
 });
 
-const { simpleGit, CleanOptions } = require('simple-git');
-simpleGit().clean(CleanOptions.FORCE);
+const { simpleGit } = require('simple-git');
 
 const appUtils = require("./app/app-utils");
 const utils = appUtils.utils;

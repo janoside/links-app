@@ -1,10 +1,13 @@
 // Serves the real Express app (the root app.js) for HTTP-level tests, without git, MongoDB or S3.
 //
-// Why this exists: app.js runs `git clean -f` through simple-git as soon as it is loaded, and it
-// expects a MongoDB connection and an S3 bucket. This harness replaces simple-git with a stub
-// BEFORE app.js is required, and injects an in-memory database and S3 bucket.
+// app.js expects a MongoDB connection and an S3 bucket, so this harness injects an in-memory
+// database and S3 bucket before loading it.
 //
-// Never require the root app.js from a test directly; go through startTestApp().
+// It also replaces simple-git with a stub before app.js is required. app.js once ran
+// `git clean -f` at load, which deleted untracked files; the stub guarantees that a test run can
+// never execute git, and `gitCalls` lets a test assert that loading the app runs no git command.
+//
+// Use startTestApp() rather than requiring the root app.js in a test yourself.
 
 const Module = require("node:module");
 const http = require("node:http");
@@ -222,7 +225,7 @@ const startTestApp = async (options = {}) => {
 		}
 	});
 
-	// safe only because simple-git was stubbed above
+	// loaded only now, after the stub and the fakes are in place
 	const expressApp = require("../../app.js");
 
 	const server = http.createServer(expressApp);

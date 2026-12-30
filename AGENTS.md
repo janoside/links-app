@@ -13,11 +13,10 @@ Links App (links.rest): a personal organizer for links, notes, images and files,
 
 ## Read this first
 
-1. **Never start or load the root `app.js`.** No `npm start`, no `node bin/main.js`, no `require("./app.js")`. At load it runs `git clean -f` through simple-git, which deletes every untracked file in the repo, including files you just created. To exercise the app, use the test harness (see Testing).
-2. **`app/app-utils` is a git submodule.** If that directory is empty, run `git submodule update --init --recursive` before anything else. Running `npm install` or `npm update` without it strips its dependencies (mongodb, the AWS SDK) from `npm-shrinkwrap.json`.
-3. **Do not read or edit `.env`.** Configuration comes from environment variables. `.env-sample` lists them and `app/config.js` shows the defaults.
-4. **Do not change files under `app/app-utils/` as part of a change here.** It is a separate repository (`janoside/app-utils`). A change there needs its own commit, then a submodule pointer bump here.
-5. **Tell the owner about every new file.** Because of point 1, an untracked file disappears if the app is started before the file is staged or committed.
+1. **`app/app-utils` is a git submodule.** If that directory is empty, run `git submodule update --init --recursive` before anything else. Running `npm install` or `npm update` without it strips its dependencies (mongodb, the AWS SDK) from `npm-shrinkwrap.json`.
+2. **Do not read or edit `.env`.** Configuration comes from environment variables. `.env-sample` lists them and `app/config.js` shows the defaults.
+3. **Do not change files under `app/app-utils/` as part of a change here.** It is a separate repository (`janoside/app-utils`). A change there needs its own commit, then a submodule pointer bump here.
+4. **Do not start the app to check a change.** `npm start` needs a running MongoDB and S3 settings, and on startup it creates the admin user and runs data migrations against whatever database it reaches. Use the test harness instead (see Testing).
 
 ## Layout
 
@@ -62,7 +61,7 @@ Links App (links.rest): a personal organizer for links, notes, images and files,
 
 - The runner is `node:test` with `node:assert/strict`, one behaviour per `test(...)`. See `docs/testing.md`.
 - For core logic, inject fakes with `coreApp.__setTestDependencies({ db, s3Bucket, encryptor })` and undo it in `t.after` (see `test/core-app-flows.test.js`).
-- For anything involving middleware, routing, sessions, guards or uploads, use `startTestApp()` from `test/helpers/app-harness.js` (see `test/app-http.integration.test.js`). It serves the real `app.js` on a local port with simple-git stubbed out and an in-memory database and S3, so it is safe to run.
+- For anything involving middleware, routing, sessions, guards or uploads, use `startTestApp()` from `test/helpers/app-harness.js` (see `test/app-http.integration.test.js`). It serves the real `app.js` on a local port with an in-memory database and S3, so it needs no services. It also stubs simple-git, so a test run never executes git.
 - A fake `insertOne` must set `_id` on the document it is given, as the MongoDB driver does. Upload handlers read `item._id` afterwards and never reply if it is missing.
 - Tests cannot cover real MongoDB, real S3, or how pages look in a browser. Say so when you report a change that touches those.
 
@@ -88,7 +87,6 @@ Links App (links.rest): a personal organizer for links, notes, images and files,
 
 These exist today and are not fixed. Do not fix them in passing; mention them if they affect your change.
 
-- `app.js` runs `git clean -f` at load (see Read this first).
 - Markdown notes are rendered with `marked.parse(...)` and inserted unescaped (`views/shared/item-mixins.pug`), so raw HTML in a note reaches the page, including public share pages.
 - `GET /changeSetting` without a `Referer` header redirects to `undefined`.
 - `dark.scss` imports Bootstrap twice (once through `main.scss`), which doubles the size of `dark.css`.

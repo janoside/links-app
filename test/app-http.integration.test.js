@@ -44,6 +44,11 @@ const findItemFromRedirect = (location) => {
 };
 
 
+test("loading the app runs no git commands", () => {
+	// app.js used to run `git clean -f` when it was loaded, deleting untracked files
+	assert.deepEqual(testApp.gitCalls, []);
+});
+
 test("anonymous visitor gets the home page", async () => {
 	const response = await testApp.createClient().request("GET", "/");
 

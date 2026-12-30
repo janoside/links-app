@@ -49,7 +49,7 @@ const response = await client.request("GET", "/account");   // { status, locatio
 await testApp.close();
 ```
 
-- **Never `require` the root `app.js` in a test directly.** Loading it runs `git clean -f` through simple-git. The harness replaces simple-git with a stub first, which is the only reason it is safe.
+- Go through the harness rather than requiring the root `app.js` in a test yourself. It puts the fake database and S3 in place first, and it stubs simple-git so a test run never executes git (`testApp.gitCalls` records any attempt).
 - Require the harness before anything that loads `app/config.js`. It pins the environment settings the tests rely on (a local `.env` cannot override them).
 - The database and S3 bucket are in-memory fakes: inspect `testApp.db.collections.users`, `testApp.db.collections.items`, `testApp.db.writes` and `testApp.s3Bucket.objects` in assertions.
 - The fake database only understands plain equality queries. Routes that depend on MongoDB operators or `ObjectId` conversion need a better fake or a different kind of test.
