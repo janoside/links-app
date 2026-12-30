@@ -63,17 +63,19 @@ Links App (links.rest): a personal organizer for links, notes, images and files,
 - For core logic, inject fakes with `coreApp.__setTestDependencies({ db, s3Bucket, encryptor })` and undo it in `t.after` (see `test/core-app-flows.test.js`).
 - For anything involving middleware, routing, sessions, guards or uploads, use `startTestApp()` from `test/helpers/app-harness.js` (see `test/app-http.integration.test.js`). It serves the real `app.js` on a local port with an in-memory database and S3, so it needs no services. It also stubs simple-git, so a test run never executes git.
 - A fake `insertOne` must set `_id` on the document it is given, as the MongoDB driver does. Upload handlers read `item._id` afterwards and never reply if it is missing.
+- Each router creates its own S3 bucket object when it loads, and `__setTestDependencies` does not replace it. Routes that use it (serving images and files, deleting an image or file item) would call real AWS, so do not exercise them in tests.
 - Tests cannot cover real MongoDB, real S3, or how pages look in a browser. Say so when you report a change that touches those.
+- A change to the MongoDB driver or the app-utils wrapper needs a run against a real MongoDB. A throwaway one works (for example `mongodb-memory-server` in a scratch folder, with auth enabled because the wrapper requires a username); ask the owner before downloading it.
 
 ## Dependencies
 
 - The lockfile is `npm-shrinkwrap.json`. Keep it in the same change as `package.json`.
 - Check the `engines` of anything you add or bump against Node 24 (production), not only the local Node.
 - `sass` stays on 1.x. Bootstrap 5.3's SCSS does not compile on sass 2, and the SCSS here uses `lighten()` and `darken()`, which sass 2 removed.
-- `marked` is ESM-only and loaded with `require()`, which needs Node 20.19 or later.
-- `mongodb` and `@aws-sdk/client-s3` belong to app-utils. In-range updates arrive through this repo's lockfile; a major bump has to be made in app-utils.
+- `marked` is ESM-only and loaded with `require()`, which needs Node 20.19 or later. `mongodb` 7 needs the same.
+- `mongodb` and `@aws-sdk/client-s3` belong to app-utils. The ranges in its `package.json` decide what is allowed, and this repo's lockfile decides the exact versions; app-utils' own `npm-shrinkwrap.json` is ignored here. A major bump is made in app-utils, then picked up here by moving the submodule pointer and running `npm install`.
+- Keep a single copy of `mongodb`. Never run a full `npm install` inside `app/app-utils`; use `npm install --package-lock-only` there. A second copy makes mongodb 7 reject ObjectIds created by the other one (`BSONVersionError`).
 - `dotenv` is held at 16. Versions 17 and later print a line on startup unless `quiet: true` is passed.
-- `npm audit` findings that cannot be fixed here (as of 2026-12-30): a simple-git 3.x copy that app-utils declares but never uses, and mongodb advisories about SRV and OIDC, which do not apply to the plain `mongodb://` connection.
 - Updating `bootstrap` or `bootstrap-icons` in npm changes the compiled CSS only. The vendored JS bundle and icon font in `public/` have to be copied by hand.
 
 ## Changes and commits
@@ -89,6 +91,7 @@ Links App (links.rest): a personal organizer for links, notes, images and files,
 These exist today and are not fixed. Do not fix them in passing; mention them if they affect your change.
 
 - Markdown notes are rendered with `marked.parse(...)` and inserted unescaped (`views/shared/item-mixins.pug`), so raw HTML in a note reaches the page, including public share pages.
-- `GET /changeSetting` without a `Referer` header redirects to `undefined`.
+- Routes that redirect back (`/changeSetting`, `/item/:itemId/pin` and `unpin`, `/favorite-tags/add` and `remove`) redirect to `undefined` when the request has no `Referer` header.
+- `GET /item/:itemId` returns a 500 instead of a 404 when the item does not exist or the id is malformed.
 - `dark.scss` imports Bootstrap twice (once through `main.scss`), which doubles the size of `dark.css`.
 - `public/js/bootstrap.bundle.min.js` is Bootstrap 5.3.1, while the CSS is built from the newer npm version.
