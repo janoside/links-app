@@ -8,7 +8,8 @@
 		],
 		"deny": [
 			"Bash(curl *)",
-			"Bash(git:*)",
+			"Bash(git commit *)",
+			"Bash(git push *)",
 
 			"Read(**/.env)",
 			"Edit(**/.env)"

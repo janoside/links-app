@@ -80,7 +80,8 @@ Links App (links.rest): a personal organizer for links, notes, images and files,
 
 - The owner reviews and commits. Keep each changeset small and self-contained, list exactly which files belong to it, and propose a commit message. Leave unrelated uncommitted edits alone.
 - Commit subjects are short and lowercase, for example `nginx config: larger uploads`.
-- Under Claude Code, `.claude/settings.json` denies all `git` commands and access to `.env`. Do not work around it; hand the `git add` command to the owner.
+- Use read-only git (`status`, `diff`, `log`, `show`) freely to check the state of the repo instead of guessing. Stage files when asked. Never commit or push.
+- Under Claude Code, `.claude/settings.json` denies `git commit`, `git push` and access to `.env`. Do not work around those rules.
 - For dependency work, review first, then update in separate steps (in-range updates, then each major version on its own), running `npm test` after each.
 
 ## Known issues
