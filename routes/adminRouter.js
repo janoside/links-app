@@ -12,7 +12,7 @@ const appUtils = require("../app/app-utils");
 const utils = appUtils.utils;
 
 
-router.get("*", asyncHandler(async (req, res, next) => {
+router.use(asyncHandler(async (req, res, next) => {
 	var loginNeeded = false;
 
 	if (req.session.username == null) {

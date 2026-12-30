@@ -23,7 +23,7 @@ const encryptor = encryptionUtils.encryptor(appConfig.encryptionPassword, appCon
 const s3Bucket = appConfig.createAppBucket();
 
 
-router.use("*", asyncHandler(async (req, res, next) => {
+router.use(asyncHandler(async (req, res, next) => {
 	if (!req.session.user) {
 		req.session.userMessage = "You need to log in first.";
 		req.session.userMessageType = "info";
