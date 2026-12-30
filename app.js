@@ -113,6 +113,8 @@ global.uploadsDir = path.join(global.projectRootDir, "uploads");
 expressApp.use(logger('dev'));
 expressApp.use(express.json({ limit: '50mb' }));
 expressApp.use(express.urlencoded({ extended: true, limit: '50mb' }));
+// express 5 leaves req.body undefined when no body was parsed; express 4 defaulted it to {}
+expressApp.use((req, res, next) => { req.body ??= {}; next(); });
 expressApp.use(cookieParser());
 expressApp.use(express.static(path.join(__dirname, "public")));
 
